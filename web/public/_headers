@@ -1,0 +1,3 @@
+# Read by Cloudflare Pages and Netlify: keep the site out of search results.
+/*
+  X-Robots-Tag: noindex, nofollow

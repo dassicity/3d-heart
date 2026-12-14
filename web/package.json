@@ -1,0 +1,31 @@
+{
+  "name": "heart-sim",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Browser heart simulator: population-template heart with configurable variabilities",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "docs": "tsx scripts/write-variabilities-doc.ts",
+    "gen:segments": "tsx scripts/gen-segments.ts",
+    "gen:modes": "tsx scripts/gen-modes.ts",
+    "verify": "tsx scripts/verify.ts",
+    "verify:cohort": "tsx scripts/verify-cohort.ts"
+  },
+  "dependencies": {
+    "lil-gui": "^0.21.0",
+    "three": "^0.186.1",
+    "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "@types/three": "^0.186.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.1",
+    "vitest": "^4.1.11"
+  }
+}

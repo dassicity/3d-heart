@@ -1,0 +1,31 @@
+# Patient data: one person's or participants' own records. Never commit these.
+patients/
+*.xlsx
+*.dcm
+
+# Documents and tests that quote one patient's details (age, diagnosis, echo values).
+VERIFICATION.md
+FINDINGS.md
+PRIMER.md
+DECISION_template.md
+tasks.md
+web/tests/verify.test.ts
+web/src/verify/calibrations/
+
+# Cardiac Atlas Project downloads: about 200 MB, and not ours to pass on.
+atlas/*.h5
+atlas/*.zip
+
+# Made by a command
+web/node_modules/
+web/dist/
+out/
+__pycache__/
+*.pyc
+
+# This computer
+.DS_Store
+.env
+.env.*
+*.local
+.claude/settings.local.json

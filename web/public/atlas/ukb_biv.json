@@ -1,0 +1,140 @@
+{
+  "format": "ukb-biv-atlas/1",
+  "units": "mm",
+  "frame": "LPS",
+  "nVertices": 5810,
+  "nFaces": 11760,
+  "nModes": 10,
+  "surfaces": [
+    "AORTA_VALVE",
+    "AORTA_VALVE_CUT",
+    "LV_ENDOCARDIAL",
+    "LV_EPICARDIAL",
+    "MITRAL_VALVE",
+    "MITRAL_VALVE_CUT",
+    "PULMONARY_VALVE",
+    "PULMONARY_VALVE__CUT",
+    "RV_EPICARDIAL",
+    "RV_FREEWALL",
+    "RV_SEPTUM",
+    "TRICUSPID_VALVE",
+    "TRICUSPID_VALVE_CUT"
+  ],
+  "cavities": {
+    "LV": [
+      "LV_ENDOCARDIAL",
+      "MITRAL_VALVE",
+      "AORTA_VALVE"
+    ],
+    "RV": [
+      "RV_SEPTUM",
+      "RV_FREEWALL",
+      "TRICUSPID_VALVE",
+      "PULMONARY_VALVE"
+    ]
+  },
+  "landmarks": {
+    "LV_ENDO_SEPTAL": 97,
+    "LV_ENDO_LATERAL": 711,
+    "SEPTUM_RV_SIDE": 1596,
+    "LV_EPI_LATERAL": 4976,
+    "APEX": 365
+  },
+  "explainedPercent": [
+    32.926,
+    9.324,
+    7.49,
+    5.072,
+    4.513,
+    3.155,
+    3.038,
+    2.864,
+    2.572,
+    1.922
+  ],
+  "buffers": {
+    "muED": {
+      "offset": 0,
+      "byteLength": 69720,
+      "dtype": "float32",
+      "shape": [
+        5810,
+        3
+      ]
+    },
+    "muES": {
+      "offset": 69720,
+      "byteLength": 69720,
+      "dtype": "float32",
+      "shape": [
+        5810,
+        3
+      ]
+    },
+    "modes": {
+      "offset": 139440,
+      "byteLength": 1394400,
+      "dtype": "float32",
+      "shape": [
+        10,
+        2,
+        5810,
+        3
+      ]
+    },
+    "faces": {
+      "offset": 1533840,
+      "byteLength": 70560,
+      "dtype": "uint16",
+      "shape": [
+        11760,
+        3
+      ]
+    },
+    "faceSurface": {
+      "offset": 1604400,
+      "byteLength": 11760,
+      "dtype": "uint8",
+      "shape": [
+        11760
+      ]
+    }
+  },
+  "reference": {
+    "note": "Computed in Python (float64) for cross-language tests.",
+    "meanVolumesMl": {
+      "LV_EDV": 141.356,
+      "LV_ESV": 61.801,
+      "RV_EDV": 178.908,
+      "RV_ESV": 83.627
+    },
+    "testB": [
+      1.5,
+      -1.0,
+      0.5,
+      0.0,
+      -0.75,
+      0.25,
+      0.0,
+      0.0,
+      1.0,
+      -0.5
+    ],
+    "testVolumesMl": {
+      "LV_EDV": 97.632,
+      "LV_ESV": 39.174,
+      "RV_EDV": 125.631,
+      "RV_ESV": 56.197
+    },
+    "testApexED": [
+      36.0804,
+      -15.8405,
+      -25.1503
+    ]
+  },
+  "provenance": {
+    "atlas": "UKBRVLV.h5 \u2014 Cardiac Atlas Project, 630 healthy UK Biobank reference subjects. Cite Mauger et al., JCMR 2019; Petersen et al., 2017.",
+    "topology": "ETIndicesSorted.txt / ETIndicesMaterials.txt from github.com/UOA-Heart-Mechanics-Research/biv-me (Apache-2.0).",
+    "description": "Population-template heart. Shapes generated from this file are simulated, not patient anatomy."
+  }
+}

@@ -1,0 +1,1592 @@
+/* LightScope App design language — light only.
+   Flat white surfaces, a navy ink ladder for text, hairline borders instead of
+   shadows, blue for focus / links / interactive state, pink reserved for the
+   single primary action on a screen (none yet in M0). No dark mode, and no
+   gradients anywhere in the UI.
+
+   Region colours for the 3-D heart are data encoding, not UI: brand blue as
+   slot 1 plus two data hues, validated all-pairs on --surface-tint-1 (dataviz
+   validator). The 3-D materials read these same tokens. */
+/* Red Hat Text and Red Hat Display, the LightScope handoff's typefaces (SIL
+   OFL 1.1, free to host; licence text in public/third-party-licences.txt).
+   Display at 20px and up, Text below that; weights 400 and 700 only, no
+   italic. They replaced Product Sans, which is proprietary: don't bring it
+   back (PLAN.md, decision 3). */
+@font-face {
+  font-family: "Red Hat Text";
+  src: url("/fonts/RedHatText-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Text";
+  src: url("/fonts/RedHatText-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Display";
+  src: url("/fonts/RedHatDisplay-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Pink — primary action */
+  --pink: #e8366d;
+  --pink-hover: #d31c5c;
+  --pink-bg: #fde7ee;
+  --pink-bg-soft: #fef4f8;
+  --pink-border: #f3b8cd;
+
+  /* Blue — focus, links, live signal */
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --blue-bg: #eff4fe;
+  --blue-border: #c7d7fb;
+
+  /* Ink ladder */
+  --ink: #0b1026;
+  --ink-body: #5a6480;
+  --ink-secondary: #8892b0;
+  --ink-muted: #b4bcce;
+  --ink-disabled: #9e9e9e;
+
+  /* Lines and surfaces */
+  --surface: #ffffff;
+  --border: #e8ebf2;
+  --border-light: #f0f2f7;
+  --divider-row: #f4f6fa;
+  --border-input: #d6dbe8;
+  --surface-tint-1: #fcfcfe;
+  --surface-tint-2: #fafbfd;
+  --surface-nav-active: #f2f4fa;
+  --surface-disabled: #f0f0f0;
+
+  /* Status quartets: fill · text · background · border */
+  --success: #22c55e;
+  --success-text: #15803d;
+  --success-bg: #f2fbf6;
+  --success-border: #d9f3e3;
+  --warning: #f59e0b;
+  --warning-text: #b45309;
+  --warning-bg: #fff7e8;
+  --warning-border: #f5dfae;
+  --danger: #e43434;
+  --danger-text: #e43434;
+  --danger-bg: #fdf2f2;
+  --danger-border: #f6c6c6;
+
+  /* Heart regions (data encoding) */
+  --series-1: #2563eb;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --rim: #8892b0;
+
+  --font: "Red Hat Text", system-ui, -apple-system, sans-serif;
+  --font-display: "Red Hat Display", "Red Hat Text", system-ui, sans-serif;
+  --radius-card: 16px;
+  --radius-input: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-body);
+  /* The 3-D view is a render frame: surface tint 1, flat. */
+  background: var(--surface-tint-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+}
+
+#stage canvas {
+  display: block;
+  touch-action: none;
+}
+
+.label-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* CSS2DRenderer z-sorts labels with z-index; contain it so labels can
+     never rise above the panel and overlays. */
+  isolation: isolate;
+}
+
+/* ---- Left column: title, vitals, charts ---- */
+.left-col {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  bottom: 44px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+
+.left-col > * {
+  pointer-events: auto;
+  flex: none;
+}
+
+.titlebar {
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+
+.titlebar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-body);
+}
+
+/* ---- Cards: white, 1px border, 16px radius, no shadow ---- */
+.overlay {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.overlay-heading {
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+/* Vitals: a 3-column grid of tiles */
+.vitals-grid {
+  display: grid;
+  /* Sized to their contents; a unit wraps only when a row cannot fit. The
+     tiles' own padding is the gap between columns. */
+  grid-template-columns: repeat(3, auto);
+  gap: 8px 0;
+}
+
+.vital-label {
+  font-size: 11px;
+  color: var(--ink-body);
+  white-space: nowrap;
+}
+
+.vital-value {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vital-unit {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+/* Echo report: a collapsible structured report */
+.echo-summary {
+  margin-bottom: 0;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.echo-details[open] .echo-summary {
+  margin-bottom: 6px;
+}
+
+.echo-summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.echo-table {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+
+.echo-group {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider-row);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.echo-label {
+  color: var(--ink-body);
+  cursor: help;
+}
+
+.echo-value {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.echo-flag {
+  color: var(--warning-text);
+}
+
+/* Charts */
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-title {
+  margin-bottom: 2px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chart-unit {
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.uplot,
+.uplot .u-legend {
+  font-family: var(--font);
+}
+
+.uplot .u-legend {
+  font-size: 11px;
+  color: var(--ink-body);
+  text-align: left;
+}
+
+.uplot .u-legend .u-marker {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.uplot .u-legend .u-series > * {
+  padding: 1px 3px;
+}
+
+.uplot .u-legend .u-value {
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-loop {
+  position: relative;
+}
+
+.pv-tip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Legend: a strip along the bottom, between the column and the panel */
+.legend {
+  position: absolute;
+  left: 360px;
+  right: 304px;
+  bottom: 36px;
+  padding: 10px 16px;
+}
+
+.legend-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--ink-body);
+}
+
+.swatch.dot {
+  border-radius: 50%;
+}
+
+.legend .overlay-heading ~ .overlay-heading {
+  margin-top: 6px;
+}
+
+/* A switched-on condition's folder title reads in ink bold */
+.lil-gui.condition-on > .lil-title {
+  color: var(--ink);
+}
+
+.conflicts {
+  padding: 8px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.conflicts[hidden] {
+  display: none;
+}
+
+.legend-note {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.readout-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 0;
+  border-top: 1px solid var(--divider-row);
+}
+
+.overlay-heading + .readout-row {
+  border-top: 0;
+}
+
+.readout-key {
+  font-size: 11.5px;
+  color: var(--ink-body);
+}
+
+.readout-value {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* ---- In-scene labels: pills ---- */
+.scene-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scene-label.behind {
+  opacity: 0.35;
+}
+
+.scene-label.clipped {
+  display: none;
+}
+
+.scene-label .swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ---- Disclaimer ---- */
+.provenance {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 12px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Load status ---- */
+.status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  color: var(--ink-body);
+}
+
+.status.error {
+  padding: 4px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: 999px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* ---- Control panel (lil-gui) restyled as a LightScope card ---- */
+#panel {
+  position: absolute;
+  top: calc(16px + var(--topbar-h, 0px));
+  right: 16px;
+  max-height: calc(100vh - 32px - var(--topbar-h, 0px));
+  overflow-y: auto;
+}
+
+/* ---- Top bar: the simulation strip and the view menus, above the heart ---- */
+.topbar {
+  position: absolute;
+  top: 16px;
+  left: 360px;
+  right: 16px;
+  z-index: 2; /* drop-downs open over the panel */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.topbar[hidden] {
+  display: none;
+}
+
+/* The panel tabs belong to the compact layout, at the end of this file */
+.tabs {
+  display: none;
+}
+
+.topbar-sim,
+.topbar-menus {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  pointer-events: auto;
+}
+
+/* The Simulation folder as a strip: no heading, its controls in a row */
+.topbar-sim {
+  padding: 0 6px;
+}
+
+.topbar-sim > .lil-gui > .lil-title {
+  display: none;
+}
+
+.topbar-sim > .lil-gui > .lil-children {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-sim .lil-controller {
+  --name-width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.topbar-sim .lil-controller .lil-name {
+  min-width: 0;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.topbar-sim .lil-controller .lil-widget {
+  width: auto;
+}
+
+.topbar-sim .lil-controller.lil-function button {
+  width: auto;
+  height: 30px;
+  padding: 0 16px;
+}
+
+.topbar-sim .lil-controller.primary button {
+  min-width: 84px;
+}
+
+.topbar-sim .lil-controller.lil-number .lil-slider {
+  width: 88px;
+  margin-right: 6px;
+}
+
+.topbar-sim .lil-controller.lil-number input {
+  width: 44px;
+  min-width: 0;
+}
+
+.topbar-sim .lil-controller.lil-option .lil-display {
+  min-width: 112px;
+}
+
+/* The view settings: a row of menus, each dropping its controls below it */
+.topbar-menus {
+  padding: 0 4px;
+  gap: 2px;
+}
+
+.topbar-menus > .lil-gui {
+  position: relative;
+}
+
+.topbar-menus > .lil-gui > .lil-title {
+  height: 34px;
+  padding: 0 12px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.topbar-menus > .lil-gui:not(.lil-closed) > .lil-title {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.topbar-menus > .lil-gui:not(.lil-closed) > .lil-title:before {
+  color: var(--blue);
+}
+
+.topbar-menus > .lil-gui > .lil-children {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -4px;
+  width: 272px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 6px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+/* The last menus open leftward, so their drop-downs stay on screen */
+.topbar-menus > .lil-gui:nth-last-child(-n + 2) > .lil-children {
+  left: auto;
+  right: -4px;
+}
+
+.lil-gui {
+  --background-color: var(--surface);
+  --text-color: var(--ink);
+  --title-background-color: var(--surface);
+  --title-text-color: var(--ink);
+  --widget-color: var(--surface);
+  --hover-color: var(--surface-tint-2);
+  --focus-color: var(--surface-nav-active);
+  --number-color: var(--ink);
+  --string-color: var(--ink);
+  --font-family: var(--font);
+  --font-size: 11.5px;
+  --input-font-size: 13px;
+  --widget-height: 28px;
+  --padding: 12px;
+  --spacing: 6px;
+  --widget-border-radius: var(--radius-input);
+  --checkbox-size: 18px;
+  --slider-knob-width: 2px;
+  --name-width: 42%;
+  --folder-indent: 0px;
+}
+
+.lil-gui.lil-root {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+/* Card title */
+.lil-gui.lil-root > .lil-title {
+  height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* Section headings: micro-labels on a section rule */
+.lil-gui .lil-gui > .lil-title {
+  padding: 10px 12px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--border-light);
+}
+
+.lil-gui .lil-title:before {
+  color: var(--ink-muted);
+}
+
+/* Hover is a background tint, never opacity, lift or shadow */
+body:not(.lil-dragging) .lil-gui .lil-title:hover,
+.lil-gui .lil-title:active {
+  background: var(--surface-tint-2);
+  opacity: 1;
+}
+
+.lil-gui .lil-title:focus {
+  text-decoration: none;
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.lil-controller .lil-name {
+  color: var(--ink-body);
+}
+
+/* Inputs, dropdowns, sliders: white with an input border */
+.lil-gui input[type="text"],
+.lil-gui input[type="number"],
+.lil-controller.lil-option .lil-display,
+.lil-controller.lil-number .lil-slider {
+  border: 1px solid var(--border-input);
+}
+
+.lil-gui input[type="text"],
+.lil-gui input[type="number"] {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lil-gui input[type="text"]:focus,
+.lil-gui input[type="number"]:focus,
+.lil-controller.lil-option .lil-display.lil-focus,
+.lil-controller.lil-option .lil-display.lil-active {
+  border-color: var(--blue);
+  background: var(--surface);
+}
+
+.lil-controller.lil-option .lil-display:after {
+  color: var(--ink-muted);
+}
+
+.lil-controller.lil-number .lil-slider.lil-active {
+  border-color: var(--blue);
+}
+
+.lil-controller.lil-number .lil-fill {
+  background: var(--blue-bg);
+  border-right-color: var(--blue);
+}
+
+/* Checkbox: blue when on */
+.lil-gui input[type="checkbox"] {
+  border: 1px solid var(--border-input);
+  border-radius: 5px;
+  color: var(--surface);
+}
+
+.lil-gui input[type="checkbox"]:checked {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.lil-gui input[type="checkbox"]:checked:before {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.lil-gui input[type="checkbox"]:focus {
+  box-shadow: none;
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* Buttons: outline style (no pink here; pink is the one primary action) */
+.lil-gui .lil-controller button {
+  border: 1px solid var(--border-input);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lil-gui .lil-controller button:hover {
+  background: var(--surface-tint-2);
+}
+
+.lil-gui .lil-controller button:active {
+  background: var(--surface-nav-active);
+}
+
+.lil-gui .lil-controller button:focus {
+  box-shadow: none;
+  border-color: var(--blue);
+}
+
+/* The screen's one primary action */
+.lil-gui .lil-controller.primary button {
+  height: 34px;
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.lil-gui .lil-controller.primary button:hover {
+  background: var(--pink-hover);
+  border-color: var(--pink-hover);
+}
+
+.lil-gui .lil-controller.primary button:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.lil-gui .lil-controller.primary .lil-name {
+  width: 100%;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Narrower desktops: legend spans the free middle, column stays. */
+@media (max-width: 1100px) {
+  .legend {
+    left: 360px;
+    right: 304px;
+  }
+}
+
+/* ---- Explain card: where a condition acts, what happens, and why ---- */
+.explain-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.explain-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.explain-details[open] .explain-summary {
+  margin-bottom: 8px;
+}
+
+.explain-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.explain-hint,
+.explain-note,
+.explain-pending {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+}
+
+.explain-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.explain-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.explain-status {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.explain-what {
+  margin: 0;
+  color: var(--ink-body);
+}
+
+.explain-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.explain-key {
+  margin-right: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.explain-section {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider-row);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.explain-how,
+.explain-watch,
+.explain-affects {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.explain-affects {
+  padding-left: 0;
+  list-style: none;
+}
+
+.explain-effect {
+  color: var(--ink-body);
+}
+
+.explain-why {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.explain-name-small {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.explain-table {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  align-items: center;
+}
+
+.explain-change-value {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Chips: condition switches, and part names (hover lights the part) */
+.explain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.condition-chip,
+.part-chip,
+.explain-button {
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.condition-chip {
+  padding: 2px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-body);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.condition-chip.selected {
+  border-color: var(--blue-border);
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.part-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: baseline;
+}
+
+.part-chip:hover,
+.part-chip:focus-visible,
+.condition-chip:hover,
+.explain-button:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-bg);
+  color: var(--blue);
+  outline: none;
+}
+
+.part-chip.site {
+  border-color: var(--ink-muted);
+}
+
+.part-chip.outside {
+  border-style: dashed;
+  color: var(--ink-body);
+  cursor: default;
+}
+
+.part-chip.outside:hover {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink-body);
+}
+
+.site-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: site-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes site-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.explain-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.explain-button {
+  padding: 3px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.explain-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink-body);
+  cursor: pointer;
+}
+
+.explain-toggle input {
+  accent-color: var(--blue);
+}
+
+/* The callout on the heart: a label on a short leader, ending in a dot at the site */
+.callout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1000 !important; /* over the chamber labels, whose order the renderer sets inline by depth */
+}
+
+.callout-box {
+  padding: 3px 10px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.callout-box .callout-tag {
+  font-weight: 400;
+  color: var(--ink-body);
+}
+
+.callout-leader {
+  width: 1px;
+  height: 22px;
+  background: var(--ink-body);
+}
+
+.callout-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--ink);
+  animation: site-pulse 1.1s ease-in-out infinite;
+}
+
+.callout.clipped {
+  display: none;
+}
+
+/* ---- Measurement explain: clickable values, the range bar, the set control ---- */
+.vital.pickable {
+  margin: 0;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vital.pickable:hover,
+.vital.pickable:focus-visible {
+  border-color: var(--blue-border);
+  background: var(--blue-bg);
+  outline: none;
+}
+
+.vital-flag {
+  font-weight: 700;
+  color: var(--ink-body);
+}
+
+.echo-label.pickable,
+.echo-value.pickable {
+  cursor: pointer;
+}
+
+.echo-label.pickable:hover,
+.echo-label.pickable:hover + .echo-value,
+.echo-value.pickable:hover {
+  color: var(--blue);
+}
+
+.explain-provided {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--blue-border);
+  border-radius: 10px;
+  background: var(--blue-bg);
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+.range-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px;
+}
+
+.range-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--divider-row);
+}
+
+.range-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--border-input);
+}
+
+.range-mark {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+}
+
+.range-normal {
+  color: var(--ink-body);
+}
+
+.explain-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.explain-set-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--ink-body);
+}
+
+.explain-set-field input {
+  width: 80px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-input);
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.explain-set-field input:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+
+.explain-button:disabled {
+  cursor: default;
+  color: var(--ink-secondary);
+}
+
+/* ---- Tour: the welcome card, the spotlight and the step card ---- */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-button {
+  padding: 2px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.tour-button:hover,
+.tour-button:focus-visible {
+  border-color: var(--blue-border);
+  background: var(--blue-bg);
+  color: var(--blue);
+  outline: none;
+}
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.tour-layer[hidden] {
+  display: none;
+}
+
+.tour-scrim {
+  position: fixed;
+  background: rgba(11, 16, 38, 0.32);
+  pointer-events: auto;
+}
+
+.tour-ring {
+  position: fixed;
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.tour-ring[hidden] {
+  display: none;
+}
+
+.tour-card {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  font-family: var(--font);
+  pointer-events: auto;
+}
+
+.tour-step {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.tour-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tour-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-body);
+}
+
+.tour-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tour-buttons button {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tour-primary {
+  border: 1px solid var(--pink);
+  background: var(--pink);
+  color: var(--surface);
+}
+
+.tour-primary:hover {
+  border-color: var(--pink-hover);
+  background: var(--pink-hover);
+}
+
+.tour-secondary {
+  border: 1px solid var(--border-input);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.tour-secondary:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.tour-quiet {
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-secondary);
+}
+
+.tour-quiet:hover {
+  color: var(--blue);
+}
+
+/* ---- Compact layout: phones, small tablets, short windows ----
+   The heart has an area of its own that nothing floats over. Everything else
+   is one scrolling panel at a time, picked from the tabs (src/ui/sheet.ts,
+   which repeats this query as COMPACT: change both together). */
+@media (max-width: 900px), (max-height: 500px) {
+  #app {
+    display: grid;
+    grid-template:
+      "title" auto
+      "conflicts" auto
+      "stage" minmax(0, 1fr)
+      "tabs" auto
+      "sheet" 42%
+      "provenance" auto / minmax(0, 1fr);
+    padding: 12px 16px 8px;
+  }
+
+  #stage {
+    position: relative;
+    inset: auto;
+    grid-area: stage;
+    min-height: 0;
+    margin: 0 -16px; /* edge to edge */
+    overflow: hidden;
+  }
+
+  /* The column's cards become areas of the grid themselves */
+  .left-col {
+    display: contents;
+  }
+
+  .titlebar {
+    grid-area: title;
+    margin: 0;
+  }
+
+  .titlebar h1 {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .conflicts {
+    grid-area: conflicts;
+    max-height: 76px;
+    margin-top: 8px;
+    overflow-y: auto;
+  }
+
+  .tabs {
+    grid-area: tabs;
+    display: flex;
+    gap: 2px;
+    margin-bottom: 8px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .tab {
+    flex: 1 1 auto;
+    height: 38px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink-body);
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
+
+  /* One panel at a time, scrolling inside its own card */
+  #panel,
+  #explain,
+  #vitals,
+  #echo,
+  #charts,
+  #legend {
+    position: static;
+    grid-area: sheet;
+    display: none;
+    align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  [data-tab="panel"] #panel,
+  [data-tab="explain"] #explain,
+  [data-tab="vitals"] #vitals,
+  [data-tab="echo"] #echo,
+  [data-tab="legend"] #legend {
+    display: block;
+  }
+
+  [data-tab="charts"] #charts {
+    display: flex;
+  }
+
+  /* The panel is the card here: its tab names it, and it scrolls */
+  #panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  #panel .lil-gui.lil-root {
+    width: 100% !important; /* over lil-gui's inline width */
+    border: 0;
+  }
+
+  #panel .lil-gui.lil-root > .lil-title {
+    display: none;
+  }
+
+  /* iPhone Safari zooms the page into any field whose text is under 16px */
+  .explain-set-field input {
+    height: 34px;
+    font-size: 16px;
+  }
+
+  /* Label above; field, unit and Set on one line */
+  .explain-set-field {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 6px;
+  }
+
+  .explain-set-label {
+    grid-column: 1 / -1;
+  }
+
+  .explain-set .explain-button {
+    height: 34px;
+    padding: 0 18px;
+  }
+
+  .provenance {
+    position: static;
+    grid-area: provenance;
+    margin-top: 6px;
+  }
+}
+
+/* Wider than tall (a phone on its side): the panels beside the heart */
+@media (max-width: 900px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+  #app {
+    grid-template:
+      "title tabs" auto
+      "conflicts sheet" auto
+      "stage sheet" minmax(0, 1fr)
+      "provenance sheet" auto / minmax(0, 1fr) clamp(340px, 48%, 400px); /* 340px: the six tabs on one line */
+    column-gap: 16px;
+  }
+
+  #stage {
+    margin-right: 0;
+  }
+
+  .tabs {
+    align-self: start;
+  }
+}
+
+/* The smallest phones: the six tabs still fit on one line */
+@media (max-width: 360px) {
+  .tabs {
+    gap: 0;
+  }
+
+  .tab {
+    padding: 0 1px;
+    font-size: 11px;
+  }
+}

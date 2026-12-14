@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Browser heart simulator: a population-template heart with configurable variabilities." />
+    <title>Heart Simulator</title>
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage" aria-label="3D heart view"></div>
+
+      <div id="topbar" class="topbar"></div>
+
+      <div id="tabs" class="tabs" role="tablist" aria-label="Panels"></div>
+
+      <aside id="left-col" class="left-col">
+        <header class="titlebar">
+          <div class="title-row">
+            <h1>Heart simulator</h1>
+            <button id="tour-button" class="tour-button" type="button" title="Take the tour again">Tour</button>
+          </div>
+          <p id="subtitle" class="subtitle">Healthy adult at rest · simulated</p>
+        </header>
+        <div id="conflicts" class="conflicts" role="status" hidden></div>
+        <section id="explain" class="overlay explain" aria-label="Explain the condition"></section>
+        <section id="vitals" class="overlay" aria-label="Vitals"></section>
+        <section id="echo" class="overlay echo" aria-label="Echo report"></section>
+        <section id="charts" class="overlay charts" aria-label="Live pressure and volume charts"></section>
+      </aside>
+
+      <div id="panel"></div>
+
+      <section id="legend" class="overlay legend" aria-label="Colour legend"></section>
+
+      <footer class="provenance">
+        Ventricles: Cardiac Atlas Project UK Biobank atlas (630 healthy adults; Mauger et al. 2019). Topology: biv-me
+        (Apache-2.0). Atria and vessels: parametric. Physiology: 0-D lumped model. A simulation, not patient anatomy.
+      </footer>
+
+      <div id="status" class="status" role="status">loading atlas…</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
