@@ -10,18 +10,20 @@ technical. They tap it and it opens; there is nothing to install and no sign-in.
 Anyone who has the link can open it. Search engines are told not to list it
 (`web/public/_headers` and the `robots` tag in `web/index.html`).
 
-Host: Cloudflare Pages, free plan.
+Host: Cloudflare Workers, free plan, connected to the GitHub repo. Every push to
+`main` rebuilds the site. Settings on the "Set up your application" page:
 
-1. Sign in at https://dash.cloudflare.com (or create an account).
-2. **Workers & Pages** > **Create application** > **Get started** > **Drag and
-   drop your files**.
-3. Project name: `heart-sim-y9yfob`. It becomes the address, `https://heart-sim-y9yfob.pages.dev`; the
-   random ending keeps it from being guessed.
-4. Drag in the folder `web/dist`, then **Deploy site**.
+| Field | Value |
+|---|---|
+| Project name | `heart-sim-y9yfob` (the random ending keeps the address from being guessed) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy --assets=dist --name=heart-sim-y9yfob --compatibility-date=2026-12-08` |
+| Enable Preview builds | off |
+| Protect with Cloudflare Access | off (on would ask every visitor to sign in) |
+| Advanced settings > Root directory | `web` |
 
-To update it: `npm run build` in `web/`, open the project, **Create a new
-deployment**, drag `web/dist` in again. To take it down, delete the project in
-its settings.
+The address is `https://heart-sim-y9yfob.<your account's subdomain>.workers.dev`.
+To take it down, delete the project in its settings.
 
 The build uses relative paths, so it also works from a subfolder (GitHub Pages).
 

@@ -904,6 +904,8 @@ async function main(): Promise<void> {
       if ("severity" in byId(id).controls) Object.assign(c.settings, resolveSettings(byId(id), { severity: "severe" }));
       applyScenario();
       conditionsPanel?.refresh();
+      // The panel starts folded: open the condition's group so it can be seen switched on.
+      gui.foldersRecursive().find((g) => g._title === byId(id).group)?.open();
       focusCondition(id, "enabled");
     },
     setColourMode: (mode) => {

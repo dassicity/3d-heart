@@ -142,7 +142,10 @@ export function buildConditionsPanel(
       folder.close();
       retitle(v, folder, state);
     }
+    gFolder.close();
   }
+  // Everything starts folded: the panel opens as one "Conditions" row.
+  root.close();
 
   /** Re-read state into every control (after a preset). */
   function refresh(): void {
